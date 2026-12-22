@@ -1,0 +1,71 @@
+resources:
+  jobs:
+    retail_order_orchestration:
+      name: retail-order-orchestration-${bundle.target}
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+        - name: ingest_date
+          default: '2026-12-01'
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: volume
+          default: ${var.volume}
+      tasks:
+        - task_key: inspect_batch
+          notebook_task:
+            notebook_path: ../notebooks/01_inspect_batch.py
+            base_parameters:
+              ingest_date: '{{job.parameters.ingest_date}}'
+              catalog: '{{job.parameters.catalog}}'
+              schema: '{{job.parameters.schema}}'
+              volume: '{{job.parameters.volume}}'
+          max_retries: 1
+          min_retry_interval_millis: 30000
+
+        - task_key: has_events
+          depends_on:
+            - task_key: inspect_batch
+          if_else_task:
+            op: EQUAL_TO
+            left: '{{tasks.inspect_batch.values.ready}}'
+            right: 'true'
+
+        - task_key: process_regions
+          depends_on:
+            - task_key: has_events
+              outcome: 'true'
+          for_each_task:
+            inputs: '["east", "west"]'
+            concurrency: 2
+            task:
+              task_key: process_region
+              notebook_task:
+                notebook_path: ../notebooks/02_process_region.py
+                base_parameters:
+                  region: '{{input}}'
+                  ingest_date: '{{job.parameters.ingest_date}}'
+                  catalog: '{{job.parameters.catalog}}'
+                  schema: '{{job.parameters.schema}}'
+                  volume: '{{job.parameters.volume}}'
+
+        - task_key: publish_summary
+          depends_on:
+            - task_key: process_regions
+          notebook_task:
+            notebook_path: ../notebooks/03_publish_summary.py
+            base_parameters:
+              catalog: '{{job.parameters.catalog}}'
+              schema: '{{job.parameters.schema}}'
+
+        - task_key: skip_empty
+          depends_on:
+            - task_key: has_events
+              outcome: 'false'
+          notebook_task:
+            notebook_path: ../notebooks/04_skip_empty.py
+            base_parameters:
+              ingest_date: '{{job.parameters.ingest_date}}'

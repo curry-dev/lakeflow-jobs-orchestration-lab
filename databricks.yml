@@ -1,0 +1,20 @@
+bundle:
+  name: lakeflow-jobs-orchestration-lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: main
+  schema:
+    default: lakeflow_jobs_lab
+  volume:
+    default: landing
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://YOUR-WORKSPACE.azuredatabricks.net

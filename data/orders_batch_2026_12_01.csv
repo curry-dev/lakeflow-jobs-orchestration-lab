@@ -1,0 +1,6 @@
+event_id,order_id,region,event_ts,customer_id,order_amount,order_status
+E-001,O-101,east,2026-12-01T08:00:00,C-01,70.00,PLACED
+E-002,O-102,east,2026-12-01T08:03:00,C-02,25.00,PLACED
+E-003,O-103,west,2026-12-01T08:04:00,C-03,60.00,PAID
+E-004,O-104,west,2026-12-01T08:10:00,C-04,100.00,PLACED
+E-005,O-102,east,2026-12-01T09:00:00,C-02,25.00,PAID

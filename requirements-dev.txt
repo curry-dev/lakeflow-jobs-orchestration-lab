@@ -1,0 +1,1 @@
+# This lab uses Python stdlib locally; Databricks supplies Spark and Delta.

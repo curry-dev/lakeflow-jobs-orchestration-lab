@@ -1,0 +1,10 @@
+# Keep the original archive out of GitHub
+/full-project.zip
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+*.log
+.databricks/
+.DS_Store
